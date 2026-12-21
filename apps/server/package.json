@@ -1,0 +1,15 @@
+{
+  "name": "@shost/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "bun run src/index.ts"
+  },
+  "dependencies": {
+    "@google-cloud/storage": "^7.14.0",
+    "@shost/shared": "workspace:*",
+    "hono": "^4.6.0",
+    "tar": "^7.4.0"
+  }
+}
