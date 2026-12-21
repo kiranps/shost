@@ -34,6 +34,7 @@ packages/shared    types, name check, routing matcher, MIME map
 3. Use the CLI:
 
    ```sh
+   bun run cli -- list
    bun run cli -- create demo
    bun run cli -- deploy demo --dir ./dist --config ./hosting.json
    bun run cli -- delete demo
@@ -76,6 +77,7 @@ The CLI sends the site as a gzipped tar archive in the request body. The config 
 
 | Method | Path | Purpose |
 | --- | --- | --- |
+| GET | `/api/projects` | List projects |
 | POST | `/api/projects` | Create project. Body: `{"name":"demo"}` |
 | DELETE | `/api/projects/:name` | Delete project, deployments, and GCS assets |
 | POST | `/api/projects/:name/deploy` | Upload archive and activate a new version |

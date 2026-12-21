@@ -36,6 +36,23 @@ api.onError((err, c) => {
 
 api.notFound((c) => c.json({ error: "not found" }, 404));
 
+api.get("/api/projects", async (c) => {
+  const rows = await readDb(
+    (db) =>
+      db
+        .query(
+          "SELECT name, active_version, routing_config, created_at FROM projects ORDER BY name",
+        )
+        .all() as ProjectRow[],
+  );
+  const projects: ProjectInfo[] = rows.map((row) => ({
+    name: row.name,
+    activeVersion: row.active_version,
+    createdAt: row.created_at,
+  }));
+  return c.json(projects);
+});
+
 api.post("/api/projects", async (c) => {
   const body = (await c.req.json().catch(() => null)) as { name?: unknown } | null;
   const name = body?.name;

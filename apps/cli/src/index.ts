@@ -3,12 +3,18 @@ import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { assertProjectName, parseRoutingConfig, type DeployResult } from "@shost/shared";
+import {
+  assertProjectName,
+  parseRoutingConfig,
+  type DeployResult,
+  type ProjectInfo,
+} from "@shost/shared";
 import * as tar from "tar";
 
 const HELP = `shost - minimal serverless hosting
 
 Usage:
+  shost list
   shost create <project-name>
   shost delete <project-name>
   shost deploy <project-name> --dir ./dist [--config ./hosting.json]
@@ -32,6 +38,21 @@ async function readJson(res: Response): Promise<unknown> {
     throw new Error(message);
   }
   return data;
+}
+
+async function list(): Promise<void> {
+  const res = await fetch(`${baseUrl}/api/projects`);
+  const projects = (await readJson(res)) as ProjectInfo[];
+  if (projects.length === 0) {
+    console.log("no projects");
+    return;
+  }
+  console.log("NAME\tACTIVE VERSION\tCREATED AT");
+  for (const project of projects) {
+    console.log(
+      `${project.name}\t${project.activeVersion ?? "-"}\t${project.createdAt}`,
+    );
+  }
 }
 
 async function create(name: string): Promise<void> {
@@ -113,6 +134,11 @@ async function main(): Promise<void> {
   }
 
   const [command, projectName] = positionals;
+
+  if (command === "list") {
+    await list();
+    return;
+  }
 
   if (command === "create") {
     if (!projectName) throw new Error("missing project name");
