@@ -16,3 +16,14 @@ if (config.gcsEndpoint) {
 
 export const storage = new Storage(options);
 export const bucket = storage.bucket(config.bucketName);
+
+export async function ensureLocalBucket(): Promise<void> {
+  if (!config.gcsEndpoint) return;
+  const [exists] = await bucket.exists();
+  if (exists) return;
+  try {
+    await bucket.create();
+  } catch (err) {
+    if ((err as { code?: number }).code !== 409) throw err;
+  }
+}

@@ -2,6 +2,7 @@ import { isValidProjectName } from "@shost/shared";
 import { config } from "./config.ts";
 import { api } from "./control.ts";
 import { handleEdge } from "./edge.ts";
+import { ensureLocalBucket } from "./gcs.ts";
 
 function hostnameOf(request: Request): string {
   const raw = request.headers.get("host") ?? new URL(request.url).host;
@@ -18,6 +19,8 @@ function projectFromHost(host: string): string | null {
   if (name.includes(".")) return null;
   return isValidProjectName(name) ? name : null;
 }
+
+await ensureLocalBucket();
 
 const server = Bun.serve({
   hostname: "0.0.0.0",
